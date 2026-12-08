@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Buddy — Vibe-Based Movie &amp; Series Finder for India</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #141821;
+      --surface-2: #1b2130;
+      --border: #262e42;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --teal: #10b981;
+      --teal-soft: rgba(16, 185, 129, 0.14);
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #181d2b 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3rem;
+      flex: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    .brand-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #fde68a, #f59e0b, #fb7185);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .welcome {
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0.5rem auto 0;
+      line-height: 1.5;
+      font-size: 0.98rem;
+    }
+
+    .search-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 0.6rem;
+      display: flex;
+      gap: 0.6rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      margin-bottom: 1rem;
+    }
+
+    .search-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 1rem;
+      padding: 0.6rem 0.75rem;
+      outline: none;
+    }
+
+    .search-box input::placeholder { color: #6b7280; }
+
+    .search-box button {
+      background: var(--amber);
+      color: #111827;
+      border: none;
+      border-radius: 12px;
+      padding: 0.7rem 1.25rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .search-box button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+
+    .example-chip {
+      background: var(--surface-2);
+      color: #d1d5db;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .example-chip:hover {
+      border-color: var(--amber);
+      color: #fde68a;
+    }
+
+    .answer-intro {
+      background: var(--surface);
+      border-left: 3px solid var(--amber);
+      padding: 0.9rem 1.1rem;
+      border-radius: 10px;
+      margin-bottom: 1.25rem;
+      font-size: 0.96rem;
+      line-height: 1.5;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .orig-title {
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 0.92rem;
+      margin-left: 0.35rem;
+    }
+
+    .type-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      font-size: 0.86rem;
+      color: #d1d5db;
+    }
+
+    .hook {
+      margin: 0;
+      font-style: italic;
+      color: #e5e7eb;
+      font-size: 0.94rem;
+    }
+
+    .why {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.9rem;
+      color: #e5e7eb;
+      line-height: 1.45;
+    }
+
+    .why strong { color: #fcd34d; }
+
+    .platforms {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .plat-pill {
+      font-size: 0.78rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .plat-free {
+      background: var(--teal-soft);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .plat-sub {
+      background: var(--indigo-soft);
+      color: #c7d2fe;
+      border-color: rgba(99, 102, 241, 0.35);
+    }
+
+    .plat-paid {
+      background: var(--amber-soft);
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 0.6rem;
+      margin-top: 0.2rem;
+    }
+
+    .card-footer a {
+      color: #fcd34d;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .card-footer a:hover { text-decoration: underline; }
+
+    .notice-box {
+      background: var(--rose-soft);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      color: #fecdd3;
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      line-height: 1.5;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.25rem 1rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+      background: rgba(11, 13, 18, 0.85);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand-row">
+        <h1>Movie Buddy</h1>
+        <span class="badge">3,000 Titles · Legal India Streaming</span>
+      </div>
+      <p class="welcome">
+        Spend less time choosing, more time watching. Describe your mood, language, runtime, or platform and get up to 5 handpicked matches from our dataset.
+      </p>
+    </header>
+
+    <form id="chat-form" class="search-box">
+      <input
+        id="query-input"
+        type="text"
+        placeholder="Try: Something light about friendship, Kannada or Hindi, under 2 hours, free to watch"
+        autocomplete="off"
+      />
+      <button id="submit-btn" type="submit">Find Picks</button>
+    </form>
+
+    <div class="examples" id="examples">
+      <button type="button" class="example-chip" data-q="Something light about friendship, Kannada or Hindi, under 2 hours, free to watch">
+        Light friendship · Kannada/Hindi · &lt;2h · Free
+      </button>
+      <button type="button" class="example-chip" data-q="Mind-bending sci-fi thriller from the 2010s on Netflix, alone">
+        Mind-bending sci-fi · 2010s · Netflix
+      </button>
+      <button type="button" class="example-chip" data-q="Heartwarming Malayalam or Tamil family comedy, not too heavy">
+        Malayalam/Tamil family comedy · Not heavy
+      </button>
+      <button type="button" class="example-chip" data-q="More like Chashme Baddoor">
+        More like Chashme Baddoor
+      </button>
+    </div>
+
+    <main id="results-area" aria-live="polite"></main>
+  </div>
+
+  <footer>
+    This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability by JustWatch.
+  </footer>
+
+  <script>
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("query-input");
+    const submitBtn = document.getElementById("submit-btn");
+    const resultsArea = document.getElementById("results-area");
+
+    function esc(str) {
+      const div = document.createElement("div");
+      div.textContent = str == null ? "" : String(str);
+      return div.innerHTML;
+    }
+
+    function platformClass(accessTypes) {
+      if (accessTypes.some(a => a === "Free" || a === "Free with ads")) return "plat-free";
+      if (accessTypes.includes("Subscription")) return "plat-sub";
+      return "plat-paid";
+    }
+
+    function renderResponse(data) {
+      resultsArea.innerHTML = "";
+
+      if (!data.allowed) {
+        const box = document.createElement("div");
+        box.className = "notice-box";
+        box.textContent = data.intro || "Request could not be processed.";
+        resultsArea.appendChild(box);
+        return;
+      }
+
+      const intro = document.createElement("div");
+      intro.className = "answer-intro";
+      intro.textContent = data.intro || "";
+      resultsArea.appendChild(intro);
+
+      if (!data.picks || data.picks.length === 0) {
+        return;
+      }
+
+      const grid = document.createElement("div");
+      grid.className = "cards";
+
+      for (const p of data.picks) {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const dur = p.type === "Movie"
+          ? (p.runtime_min ? `${p.runtime_min} min` : "Runtime unlisted")
+          : (p.seasons ? `${p.seasons} season${p.seasons === 1 ? "" : "s"}` : "Series");
+        const rating = p.rating != null ? `★ ${p.rating} / 10` : "NR";
+        const orig = p.original_title && p.original_title !== p.title
+          ? `<span class="orig-title">(${esc(p.original_title)})</span>`
+          : "";
+
+        const platsHtml = (p.streaming_platforms || []).map(pl => {
+          const cls = platformClass(pl.access_types || []);
+          return `<span class="plat-pill ${cls}">${esc(pl.platform_group)} · ${esc((pl.access_types || []).join(" / "))}</span>`;
+        }).join("");
+
+        card.innerHTML = `
+          <div class="card-header">
+            <h2 class="card-title">${esc(p.title)}${orig}</h2>
+            <span class="type-pill">${esc(p.type)}</span>
+          </div>
+          <div class="meta-row">
+            <span>${esc(p.release_year)}</span>
+            <span>·</span>
+            <span>${esc(p.language)}</span>
+            <span>·</span>
+            <span>${esc(dur)}</span>
+            <span>·</span>
+            <span>${esc(rating)}</span>
+          </div>
+          <p class="hook">"${esc(p.hook)}"</p>
+          <div class="why"><strong>Why it matches:</strong> ${esc(p.why_matches)}</div>
+          <div class="platforms">${platsHtml}</div>
+          <div class="card-footer">
+            <span>Availability checked: ${esc(p.availability_checked || "2026-11-21")}</span>
+            <a href="${esc(p.tmdb_url)}" target="_blank" rel="noopener noreferrer">View on TMDB ↗</a>
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+
+      resultsArea.appendChild(grid);
+    }
+
+    async function askMovieBuddy(query) {
+      const trimmed = (query || "").trim();
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Searching...";
+      try {
+        const resp = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: trimmed }),
+        });
+        const data = await resp.json();
+        renderResponse(data);
+      } catch (err) {
+        resultsArea.innerHTML = `<div class="notice-box">Unable to reach Movie Buddy server. Please try again.</div>`;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Find Picks";
+      }
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      askMovieBuddy(input.value);
+    });
+
+    document.querySelectorAll(".example-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const q = btn.getAttribute("data-q") || "";
+        input.value = q;
+        askMovieBuddy(q);
+      });
+    });
+  </script>
+</body>
+</html>
